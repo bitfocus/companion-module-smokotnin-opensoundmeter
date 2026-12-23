@@ -56,7 +56,7 @@ class OsmControllerInstance extends InstanceBase {
 
 	initUdp() {
 		if (this.socket) {
-			this.socket.destroy()
+			this.socket.close()
 			delete this.socket
 		}
 		
@@ -77,6 +77,7 @@ class OsmControllerInstance extends InstanceBase {
 		this.socket.on('error', (err) => {
 			this.updateStatus(InstanceStatus.Error, 'Socket error:\n${err.stack}')
 			this.socket.close();
+			delete this.socket
 		});
 
 		this.socket.bind(this.config.port);
@@ -84,7 +85,7 @@ class OsmControllerInstance extends InstanceBase {
 
 	// When module gets deleted
 	async destroy() {
-		this.socket.close();
+		this.socket?.close();
 		clearInterval(this.ticker);
 	}
 
